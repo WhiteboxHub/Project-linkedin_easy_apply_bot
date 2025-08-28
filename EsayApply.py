@@ -201,21 +201,40 @@ class ApplyBot():
         #sleeping for 10 sec for page load
         self.sleep(10)
         try:
-            print('--try here----'*20)
-            # self.sleep(200)
+            print('--try here----' * 5)
+
+            # First: your hardcoded XPath
             count_xpath = '//*[@id="main"]/div/div[2]/div[1]/header/div[1]/div/small/div/span'
-            TotalresultsFound = self.browser.find_element(By.XPATH,count_xpath)
-            print('--try here 1111----'*20)
+            TotalresultsFound = self.browser.find_element(By.XPATH, count_xpath)
 
-            self.sleep(2)
-            resultsFoundnumber = ''.join(re.findall(r'\d',TotalresultsFound.text))
-            print('--try her 222e----'*20)
+        except Exception as e1:
+            print("--XPath failed, trying CSS--", e1)
+            try:
+                # Primary CSS
+                count_css = "small.jobs-search-results-list__text span[dir='ltr']"
+                TotalresultsFound = WebDriverWait(self.browser, 10).until(
+                    EC.presence_of_element_located((By.CSS_SELECTOR, count_css))
+                )
+            except Exception as e2:
+                print("--Primary CSS failed, trying fallback--", e2)
+                try:
+                    # Fallback CSS
+                    fallback_css = "span[dir='ltr']"
+                    TotalresultsFound = WebDriverWait(self.browser, 10).until(
+                        EC.presence_of_element_located((By.CSS_SELECTOR, fallback_css))
+                    )
+                except Exception as e3:
+                    print("--All selectors failed--", e3)
+                    TotalresultsFound = None
 
-            Job_Search_Results_count = int(resultsFoundnumber)
-        except Exception as e:
-            print('--Except -- here----'*200)
-
+        # Extract number if element found
+        if TotalresultsFound:
+            resultsFoundnumber = ''.join(re.findall(r'\d', TotalresultsFound.text))
+            Job_Search_Results_count = int(resultsFoundnumber) if resultsFoundnumber else 0
+            print("Parsed job count:", Job_Search_Results_count)
+        else:
             Job_Search_Results_count = 0
+            print("Could not find job results count, defaulting to 0")
         print(f"-----------------------This is the total count fo the results that can be get --{Job_Search_Results_count}----------------------------------------------------")
         while Job_per_page<Job_Search_Results_count:
             print("")
