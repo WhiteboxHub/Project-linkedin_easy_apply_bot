@@ -150,30 +150,27 @@ def find_chrome_debug_port():
     return None
 def get_chrome_paths():
     os_name = platform.system()
+    home_dir = os.path.expanduser("~")
 
     if os_name == "Windows":
         chrome_path = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
         if not os.path.exists(chrome_path):
             chrome_path = r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"
-        user = os.getlogin()
-        profile_path = rf"C:\Users\{user}\AppData\Local\Google\Chrome\User Data"
-        user_data_dir = r'C:\chrome_dev_session'
+        profile_path = os.path.join(home_dir, "AppData", "Local", "Google", "Chrome", "User Data")
+        user_data_dir = os.path.join(home_dir, "chrome_dev_session")
 
-    elif os_name == "Darwin":
+    elif os_name == "Darwin":  # macOS
         chrome_path = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-        user = os.getlogin()
-        profile_path = f"/Users/{user}/Library/Application Support/Google/Chrome"
-        user_data_dir = f"/Users/{user}/chrome_dev_session"
+        profile_path = os.path.join(home_dir, "Library", "Application Support", "Google", "Chrome")
+        user_data_dir = os.path.join(home_dir, "chrome_dev_session")
 
     elif os_name == "Linux":
         chrome_path = "/usr/bin/google-chrome"
-        user = os.getlogin()
-        profile_path = f"/home/{user}/.config/google-chrome"
-        user_data_dir = f"/home/{user}/chrome_dev_session"
+        profile_path = os.path.join(home_dir, ".config", "google-chrome")
+        user_data_dir = os.path.join(home_dir, "chrome_dev_session")
 
     else:
         raise Exception(f"Unsupported OS: {os_name}")
-
 
     if not os.path.exists(chrome_path):
         raise FileNotFoundError(f"Chrome executable not found at {chrome_path}")
