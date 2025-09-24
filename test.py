@@ -117,7 +117,9 @@
 
 
 
-# Linked In automation with chrome webdriver
+# Linked In automation with chrome webdrive
+
+
 
 import psutil
 import subprocess
@@ -136,6 +138,30 @@ LINKEDIN_LOGIN_URL = "https://www.linkedin.com/login"
 
 chrome_options = webdriver.ChromeOptions()
 
+
+
+# def get_chrome_paths():
+#     os_name = platform.system()
+#     if os_name == "Windows":
+#         chrome_path = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+#         if not os.path.exists(chrome_path):
+#             chrome_path = r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"
+#         user = os.getlogin()
+#         profile_path = rf"C:\Users\{user}\AppData\Local\Google\Chrome\User Data"
+#     elif os_name == "Darwin":
+#         chrome_path = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+#         profile_path = f"/Users/{os.getlogin()}/Library/Application Support/Google/Chrome"
+#     elif os_name == "Linux":
+#         chrome_path = "/usr/bin/google-chrome"
+#         profile_path = f"/home/{os.getlogin()}/.config/google-chrome"
+#     else:
+#         raise Exception(f"Unsupported OS: {os_name}")
+#     if not os.path.exists(chrome_path):
+#         raise FileNotFoundError(f"Chrome executable not found at {chrome_path}")
+#     if not os.path.exists(profile_path):
+#         raise FileNotFoundError(f"Chrome profile not found at {profile_path}")
+#     return chrome_path, profile_path
+
 def find_chrome_debug_port():
     for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
         try:
@@ -148,6 +174,23 @@ def find_chrome_debug_port():
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             continue
     return None
+
+# def launch_chrome_with_debugging():
+#     chrome_path, profile_path = get_chrome_paths()
+#     port = "9223"
+#     print("Launching Chrome with remote debugging...")
+#     subprocess.Popen([
+#         chrome_path,
+#         f'--remote-debugging-port={port}',
+#         f'--user-data-dir={profile_path}',
+#         '--start-maximized',
+#         LINKEDIN_LOGIN_URL
+#     ])
+#     time.sleep(10)
+#     return port
+
+
+
 def get_chrome_paths():
     os_name = platform.system()
 
@@ -174,7 +217,7 @@ def get_chrome_paths():
     else:
         raise Exception(f"Unsupported OS: {os_name}")
 
-
+    # Check existence
     if not os.path.exists(chrome_path):
         raise FileNotFoundError(f"Chrome executable not found at {chrome_path}")
     if not os.path.exists(profile_path):
@@ -234,10 +277,11 @@ def main():
         
         driver = attach_to_chrome(port)
         
+        # skip_login_if_not_present(driver, username, password)
 
         print("Proceeding with the rest of the automation script...")
         
-        return driver 
+        return driver  # Add this line to return the driver object
 
     except Exception as e:
         print(f"Error in test.py: {e}")
@@ -245,4 +289,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
